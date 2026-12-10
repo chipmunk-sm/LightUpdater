@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LightUpdater
+Comment=Check for updates once after boot
+Exec=lightupdater --autostart
+Icon=lightupdater
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=60

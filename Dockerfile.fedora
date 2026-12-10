@@ -1,0 +1,27 @@
+ARG FEDORA_VERSION=45
+
+FROM fedora:${FEDORA_VERSION} AS build
+
+RUN dnf -y install rpm-build rpmdevtools python3 desktop-file-utils polkit \
+    && dnf clean all
+
+WORKDIR /root
+COPY . /tmp/lightupdater
+RUN version="$(sed -n 's/^Version: *//p' /tmp/lightupdater/rpm/lightupdater.spec)" \
+    && rpmdev-setuptree \
+    && cp -r /tmp/lightupdater "/tmp/lightupdater-${version}" \
+    && tar -C /tmp -czf "rpmbuild/SOURCES/lightupdater-${version}.tar.gz" "lightupdater-${version}" \
+    && rpmbuild -ba /tmp/lightupdater/rpm/lightupdater.spec \
+    && mkdir -p /out \
+    && cp rpmbuild/RPMS/*/*.rpm rpmbuild/SRPMS/*.rpm /out/
+
+FROM scratch AS rpm
+COPY --from=build /out /
+
+FROM fedora:${FEDORA_VERSION}
+
+COPY --from=build /out /out
+RUN dnf -y install /out/lightupdater-[0-9]*.noarch.rpm \
+    && dnf clean all \
+    && lightupdater --version
+ENTRYPOINT ["/usr/bin/lightupdater"]
