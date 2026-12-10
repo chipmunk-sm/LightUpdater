@@ -1,0 +1,40 @@
+#!/bin/sh
+PATH=/usr/sbin:/usr/bin
+export PATH
+HOOKS=/etc/lightupdater/post.d
+HOOK_FAILED=70
+
+if [ "$(id -u)" != 0 ]; then
+    echo "lightupdater-apply: must run as root" >&2
+    exit 1
+fi
+
+unsafe() {
+    [ -L "$1" ] || [ -n "$(find "$1" -maxdepth 0 \( ! -user root -o -perm /022 \))" ]
+}
+
+dnf -y upgrade --refresh || exit
+
+[ -d "$HOOKS" ] || exit 0
+if unsafe "$HOOKS"; then
+    echo "lightupdater-apply: $HOOKS is not owned by root or is writable by others, hooks skipped" >&2
+    exit $HOOK_FAILED
+fi
+
+status=0
+for hook in "$HOOKS"/*; do
+    [ -f "$hook" ] && [ -x "$hook" ] || continue
+    if unsafe "$hook"; then
+        echo "lightupdater-apply: $hook skipped: symlink, not owned by root or writable by others" >&2
+        status=$HOOK_FAILED
+        continue
+    fi
+    echo "== $hook"
+    "$hook" < /dev/null
+    code=$?
+    if [ $code != 0 ]; then
+        echo "lightupdater-apply: $hook failed with exit code $code" >&2
+        status=$HOOK_FAILED
+    fi
+done
+exit $status

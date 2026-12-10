@@ -1,0 +1,53 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    name: Image check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Images only from this repository
+        run: python3 .github/scripts/check_images.py
+
+  version:
+    name: Version check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Version equal in the source and the RPM spec, and in the tag
+        run: python3 .github/scripts/check_version.py
+
+  fedora:
+    name: Fedora build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build RPM and test
+        run: docker build --progress=plain -f Dockerfile.fedora --target rpm -o dist .
+      - name: Install and run --version
+        run: docker build --progress=plain -f Dockerfile.fedora -t lightupdater:fedora .
+      - name: List packages
+        run: ls -l dist

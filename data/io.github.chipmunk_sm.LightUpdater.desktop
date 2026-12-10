@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LightUpdater
+GenericName=Update Checker
+Comment=Check for and install dnf and Flatpak updates
+Exec=lightupdater
+Icon=lightupdater
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;PackageManager;
+Keywords=update;upgrade;dnf;flatpak;packages;
