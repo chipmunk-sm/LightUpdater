@@ -1,6 +1,7 @@
 # LightUpdater
 
 [![build](https://github.com/chipmunk-sm/LightUpdater/actions/workflows/build.yml/badge.svg)](https://github.com/chipmunk-sm/LightUpdater/actions/workflows/build.yml)
+[![Copr build status](https://copr.fedorainfracloud.org/coprs/chipmunk-sm/LightUpdater/package/lightupdater/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/chipmunk-sm/LightUpdater/package/lightupdater/)
 
 A small update checker for Fedora that does not stay in memory.
 
